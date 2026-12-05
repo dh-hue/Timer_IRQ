@@ -1,0 +1,48 @@
+# Tiny Tapeout project information
+project:
+  title: "Programmable Timer and Interrupt Controller"
+  author: "dh-hue"
+  discord: ""
+  description: "Four-channel programmable timer (32-bit down-counter, 16-bit prescaler, one-shot/periodic) with an interrupt controller (pending W1C, enable mask, software force, fixed priority) behind an APB3 register interface."
+  language: "Verilog"
+  clock_hz: 50000000
+  tiles: "1x1"
+
+  # TODO: Tiny Tapeout requires a top module named tt_um_* with the fixed
+  # ui_in/uo_out/uio_* pin interface. The current RTL top (timer_irq_top) uses a
+  # wide APB bus, so a thin wrapper with that name still has to be added to src/.
+  top_module: "tt_um_timer_irq"
+
+  source_files:
+    - "timer_channel.v"
+    - "irq_ctrl.v"
+    - "timer_irq_top.v"
+
+# Pin mapping depends on the wrapper above; fill in once it exists.
+pinout:
+  ui[0]: ""
+  ui[1]: ""
+  ui[2]: ""
+  ui[3]: ""
+  ui[4]: ""
+  ui[5]: ""
+  ui[6]: ""
+  ui[7]: ""
+  uo[0]: ""
+  uo[1]: ""
+  uo[2]: ""
+  uo[3]: ""
+  uo[4]: ""
+  uo[5]: ""
+  uo[6]: ""
+  uo[7]: ""
+  uio[0]: ""
+  uio[1]: ""
+  uio[2]: ""
+  uio[3]: ""
+  uio[4]: ""
+  uio[5]: ""
+  uio[6]: ""
+  uio[7]: ""
+
+yaml_version: 6
