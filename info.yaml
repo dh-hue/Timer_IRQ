@@ -9,8 +9,9 @@ project:
   tiles: "1x1"
 
   # TODO: Tiny Tapeout requires a top module named tt_um_* with the fixed
-  # ui_in/uo_out/uio_* pin interface. The current RTL top (timer_irq_top) uses a
-  # wide APB bus, so a thin wrapper with that name still has to be added to src/.
+  # ui_in/uo_out/uio_* pin interface. The RTL top (timer_irq_top) uses a wide
+  # APB bus, so a wrapper named tt_um_timer_irq still has to be added to src/.
+  # It must implement the byte-wide pin protocol described under `pinout`.
   top_module: "tt_um_timer_irq"
 
   source_files:
@@ -18,31 +19,40 @@ project:
     - "irq_ctrl.v"
     - "timer_irq_top.v"
 
-# Pin mapping depends on the wrapper above; fill in once it exists.
+# Pin mapping for the (yet to be written) tt_um_timer_irq wrapper.
+# The wrapper drives timer_irq_top internally:
+#   clk -> pclk, rst_n -> presetn; psel/penable/pwrite/paddr/pwdata/prdata/
+#   pready/pslverr stay inside the wrapper.
+# Protocol (all strobes active high, sampled on clk):
+#   write: put address on ui, pulse ADDR_LATCH; for each byte lane put the data
+#          on ui, set BYTE_SEL, pulse DATA_WR; then pulse COMMIT_WR.
+#   read:  put address on ui, pulse ADDR_LATCH, pulse COMMIT_RD; then set
+#          BYTE_SEL and read the byte on uo.
+# irq_id[3:0] is not on a pin; read it from the IRQ_ID register (0x10).
 pinout:
-  ui[0]: ""
-  ui[1]: ""
-  ui[2]: ""
-  ui[3]: ""
-  ui[4]: ""
-  ui[5]: ""
-  ui[6]: ""
-  ui[7]: ""
-  uo[0]: ""
-  uo[1]: ""
-  uo[2]: ""
-  uo[3]: ""
-  uo[4]: ""
-  uo[5]: ""
-  uo[6]: ""
-  uo[7]: ""
-  uio[0]: ""
-  uio[1]: ""
-  uio[2]: ""
-  uio[3]: ""
-  uio[4]: ""
-  uio[5]: ""
-  uio[6]: ""
-  uio[7]: ""
+  ui[0]: "DATA_IN[0]: address or write-data bit 0"
+  ui[1]: "DATA_IN[1]: address or write-data bit 1"
+  ui[2]: "DATA_IN[2]: address or write-data bit 2"
+  ui[3]: "DATA_IN[3]: address or write-data bit 3"
+  ui[4]: "DATA_IN[4]: address or write-data bit 4"
+  ui[5]: "DATA_IN[5]: address or write-data bit 5"
+  ui[6]: "DATA_IN[6]: address or write-data bit 6"
+  ui[7]: "DATA_IN[7]: address or write-data bit 7"
+  uo[0]: "DATA_OUT[0]: selected prdata byte, bit 0"
+  uo[1]: "DATA_OUT[1]: selected prdata byte, bit 1"
+  uo[2]: "DATA_OUT[2]: selected prdata byte, bit 2"
+  uo[3]: "DATA_OUT[3]: selected prdata byte, bit 3"
+  uo[4]: "DATA_OUT[4]: selected prdata byte, bit 4"
+  uo[5]: "DATA_OUT[5]: selected prdata byte, bit 5"
+  uo[6]: "DATA_OUT[6]: selected prdata byte, bit 6"
+  uo[7]: "DATA_OUT[7]: selected prdata byte, bit 7"
+  uio[0]: "ADDR_LATCH (input): latch ui as paddr[7:0]"
+  uio[1]: "DATA_WR (input): store ui into pwdata byte lane BYTE_SEL"
+  uio[2]: "COMMIT_WR (input): perform APB write (pwrite=1)"
+  uio[3]: "COMMIT_RD (input): perform APB read, capture prdata"
+  uio[4]: "BYTE_SEL[0] (input): byte lane select, bit 0"
+  uio[5]: "BYTE_SEL[1] (input): byte lane select, bit 1"
+  uio[6]: "IRQ (output): level interrupt, from irq"
+  uio[7]: "ERR (output): pslverr seen on last access"
 
 yaml_version: 6
