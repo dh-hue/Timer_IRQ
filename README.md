@@ -1,8 +1,8 @@
 # Timer_IRQ
 
 #!/usr/bin/env bash
-# Fault-injection check: apply each deliberate RTL bug, run the testbench,
-# and confirm it reports TEST FAILED. Run from the project root.
+# The following program is to be run as a shell script (bash or zsh)
+# as an automation script with the pre-written RTL program.
 set -u
 W=$(mktemp -d); trap 'rm -rf "$W"' EXIT
 detected=0; total=0
