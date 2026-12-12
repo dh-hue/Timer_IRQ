@@ -1,8 +1,10 @@
 # Timer_IRQ
 
 #!/usr/bin/env bash
-# The following program is to be run as a shell script (bash or zsh)
-# as an automation script with the pre-written RTL program.
+# RTL program is to be compiled in iverilog using the iverilog -g2012 -Wall -o sim.vvp rtlcode.v tb.v code
+# Making an objective file and running on simulation involves using vvp sim.vvp \ surfer sim.vcd
+# Set up remote docker image of IIC-OCS tools to run test scripts on command line
+# The following program is to be run as a shell script (bash or zsh) as an automation script with the pre-written RTL program.
 set -u
 W=$(mktemp -d); trap 'rm -rf "$W"' EXIT
 detected=0; total=0
